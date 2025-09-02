@@ -1,0 +1,41 @@
+version: '3.8'
+
+# Производственная конфигурация с расширенными настройками
+services:
+  database:
+    volumes:
+      - db_data:/var/lib/mysql
+    environment:
+      MYSQL_INNODB_BUFFER_POOL_SIZE: 512M
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+
+  backend:
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  frontend:
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+        reservations:
+          memory: 64M
